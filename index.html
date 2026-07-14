@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="可離線瀏覽與擴充的醫學統計、R 範例與分析流程速查網站">
+  <meta name="theme-color" content="#153f3a">
+  <title>MedStat Atlas｜醫學統計離線速查</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="回到首頁">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span>
+        <strong>MedStat Atlas</strong>
+        <small>醫學統計離線速查</small>
+      </span>
+    </a>
+    <nav class="header-actions" aria-label="網站工具">
+      <button class="icon-button" id="themeToggle" type="button" aria-label="切換深色模式" title="切換深色模式">
+        <span aria-hidden="true">◐</span>
+      </button>
+      <button class="button button-quiet" id="exportButton" type="button">匯出資料</button>
+      <button class="button button-primary" id="addTopicButton" type="button">＋ 新增主題</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow">CLINICAL RESEARCH · R · QUICK REFERENCE</p>
+        <h1>把分析方法、R 語法與判斷流程，<em>放在同一張地圖上。</em></h1>
+        <p class="hero-lead">從 Cox、Fine–Gray、競爭風險 RSF，到 calibration、Brier score 與 meta-analysis。所有內容都能離線查閱，也能加入自己的筆記與主題。</p>
+        <div class="hero-actions">
+          <a class="button button-primary button-large" href="#workspace">開始查閱</a>
+          <button class="button button-quiet button-large" id="randomTopicButton" type="button">隨機複習一題</button>
+        </div>
+        <div class="hero-stats" aria-label="網站內容統計">
+          <span><strong id="topicCount">0</strong> 個主題</span>
+          <span><strong id="codeCount">0</strong> 段 R 範例</span>
+          <span><strong id="favoriteCount">0</strong> 個收藏</span>
+        </div>
+      </div>
+      <div class="hero-visual" aria-label="分析流程示意">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="visual-card card-data"><span>01</span><b>Data</b><small>資料結構</small></div>
+        <div class="visual-card card-model"><span>02</span><b>Model</b><small>模型建置</small></div>
+        <div class="visual-card card-check"><span>03</span><b>Validate</b><small>效能驗證</small></div>
+        <div class="visual-core"><span>R</span><small>workflow</small></div>
+      </div>
+    </section>
+
+    <section class="workspace" id="workspace">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR WORKSPACE</p>
+          <h2>今天要查什麼？</h2>
+        </div>
+        <p>使用關鍵字搜尋方法、指標、套件或錯誤訊息。</p>
+      </div>
+
+      <div class="search-panel">
+        <label class="search-box">
+          <span aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" autocomplete="off" placeholder="例如：Fine-Gray、Brier score、contrasts、calibration…">
+          <kbd>/</kbd>
+        </label>
+        <label class="select-box">
+          <span>排序</span>
+          <select id="sortSelect">
+            <option value="featured">建議順序</option>
+            <option value="title">主題名稱</option>
+            <option value="category">類別</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="tab-list" role="tablist" aria-label="內容區域">
+        <button class="tab active" id="tab-library" role="tab" aria-selected="true" aria-controls="panel-library" data-tab="library">主題資料庫</button>
+        <button class="tab" id="tab-workflow" role="tab" aria-selected="false" aria-controls="panel-workflow" data-tab="workflow">分析流程圖</button>
+        <button class="tab" id="tab-quickref" role="tab" aria-selected="false" aria-controls="panel-quickref" data-tab="quickref">公式與速查</button>
+      </div>
+
+      <div class="tab-panel active" id="panel-library" role="tabpanel" aria-labelledby="tab-library">
+        <div class="filter-row" id="filterRow" aria-label="主題分類"></div>
+        <div class="result-meta">
+          <p id="resultCount" aria-live="polite"></p>
+          <label class="favorite-filter"><input id="favoritesOnly" type="checkbox"> 只看收藏</label>
+        </div>
+        <div class="topic-grid" id="topicGrid"></div>
+        <div class="empty-state" id="emptyState" hidden>
+          <span>⌕</span>
+          <h3>找不到相符內容</h3>
+          <p>換一個關鍵字，或新增自己的主題。</p>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-workflow" role="tabpanel" aria-labelledby="tab-workflow" hidden>
+        <div class="workflow-layout">
+          <aside class="workflow-picker">
+            <p class="label">依研究問題選擇</p>
+            <div id="workflowButtons"></div>
+          </aside>
+          <article class="workflow-canvas" id="workflowCanvas" aria-live="polite"></article>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-quickref" role="tabpanel" aria-labelledby="tab-quickref" hidden>
+        <div class="quickref-grid">
+          <article class="reference-card wide">
+            <div class="card-heading">
+              <div><p class="eyebrow">MODEL MAP</p><h3>結果變項與常見模型</h3></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>結果變項</th><th>常見模型</th><th>主要效應量</th><th>重要檢查</th></tr></thead>
+                <tbody id="modelTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="reference-card calculator-card">
+            <div class="card-heading">
+              <div><p class="eyebrow">CALCULATOR</p><h3>β、SE 轉比值與 95% CI</h3></div>
+            </div>
+            <div class="calculator-form">
+              <label>迴歸係數 β<input id="betaInput" type="number" step="any" value="0.4055"></label>
+              <label>標準誤 SE<input id="seInput" type="number" step="any" min="0" value="0.1500"></label>
+              <button class="button button-primary" id="calculateButton" type="button">計算 exp(β)</button>
+            </div>
+            <div class="calculator-result" id="calculatorResult" aria-live="polite"></div>
+          </article>
+
+          <article class="reference-card">
+            <div class="card-heading">
+              <div><p class="eyebrow">CHECKLIST</p><h3>預測模型報告前檢查</h3></div>
+              <button class="text-button" id="resetChecklist" type="button">重設</button>
+            </div>
+            <div class="checklist" id="reportChecklist"></div>
+          </article>
+
+          <article class="reference-card formula-card">
+            <div class="card-heading">
+              <div><p class="eyebrow">FORMULAS</p><h3>常用轉換</h3></div>
+            </div>
+            <dl>
+              <div><dt>比值指標</dt><dd>HR / OR / RR = exp(β)</dd></div>
+              <div><dt>由 95% CI 求 SE</dt><dd>SE = [ln(U) − ln(L)] / 3.92</dd></div>
+              <div><dt>Wald 95% CI</dt><dd>β ± 1.96 × SE</dd></div>
+              <div><dt>Brier score</dt><dd>平均的預測機率平方誤差；越低越好</dd></div>
+            </dl>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>MedStat Atlas</strong> · 所有資料儲存在你的瀏覽器中，可完全離線使用。</p>
+    <label class="import-label">匯入備份<input id="importInput" type="file" accept="application/json"></label>
+  </footer>
+
+  <dialog class="topic-dialog" id="topicDialog">
+    <form method="dialog"><button class="dialog-close" aria-label="關閉">×</button></form>
+    <div id="topicDialogContent"></div>
+  </dialog>
+
+  <dialog class="form-dialog" id="addTopicDialog">
+    <form id="addTopicForm">
+      <div class="dialog-heading">
+        <div><p class="eyebrow">EXTEND YOUR ATLAS</p><h2>新增自訂主題</h2></div>
+        <button class="dialog-close" type="button" data-close-dialog aria-label="關閉">×</button>
+      </div>
+      <label>主題名稱<input name="title" required maxlength="80" placeholder="例如：Landmark analysis"></label>
+      <label>分類
+        <select name="category" required>
+          <option>存活分析</option><option>預測模型</option><option>機器學習</option>
+          <option>統合分析</option><option>縱向資料</option><option>資料處理</option><option>其他</option>
+        </select>
+      </label>
+      <label>一句摘要<textarea name="summary" required rows="2" maxlength="240" placeholder="說明何時使用與核心概念"></textarea></label>
+      <label>R 範例（選填）<textarea name="code" rows="8" spellcheck="false" placeholder="# 貼上可重複使用的 R 語法"></textarea></label>
+      <div class="dialog-actions">
+        <button class="button button-quiet" type="button" data-close-dialog>取消</button>
+        <button class="button button-primary" type="submit">儲存主題</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
